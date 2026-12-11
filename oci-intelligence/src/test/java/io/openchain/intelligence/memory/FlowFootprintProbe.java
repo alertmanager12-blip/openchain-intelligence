@@ -32,7 +32,7 @@ class FlowFootprintProbe {
     static ValueFlow flow(Random r, int i, Address hot) {
         byte[] h = new byte[32]; r.nextBytes(h);
         String tx = HexFormat.of().formatHex(h);
-        String other = "T" + Long.toString(Math.abs(r.nextLong()), 36) + Long.toString(Math.abs(r.nextLong()), 36);
+        String other = "T" + Long.toString(r.nextLong() & Long.MAX_VALUE, 36) + Long.toString(r.nextLong() & Long.MAX_VALUE, 36);
         other = (other + "x".repeat(34)).substring(0, 34);
         Address counterparty = new Address(Network.TRON, other);
         Address self = new Address(Network.TRON, hot.value());               // a new Address per event, as decoded

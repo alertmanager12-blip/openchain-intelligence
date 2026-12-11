@@ -99,11 +99,16 @@ class SnapshotSizeProbe {
             long s0 = System.nanoTime();
             p.profiles().writeSnapshot(out); out.flush();
             System.out.printf("PROBE|section profiles: %.1f MB, %d ms%n", sink.n / 1e6, (System.nanoTime() - s0) / 1_000_000); sink.n = 0; s0 = System.nanoTime();
-            for (ValueFlow f : p.flows().all()) RecordCodecs.writeFlow(out, f); out.flush();
+            for (ValueFlow f : p.flows().all()) RecordCodecs.writeFlow(out, f);
+            out.flush();
             System.out.printf("PROBE|section flows: %.1f MB, %d ms%n", sink.n / 1e6, (System.nanoTime() - s0) / 1_000_000); sink.n = 0; s0 = System.nanoTime();
-            for (Signal x : p.signals().findAll()) RecordCodecs.writeSignal(out, x); out.flush();
+            for (Signal x : p.signals().findAll()) RecordCodecs.writeSignal(out, x);
+            out.flush();
             System.out.printf("PROBE|section signals: %.1f MB, %d ms%n", sink.n / 1e6, (System.nanoTime() - s0) / 1_000_000); sink.n = 0; s0 = System.nanoTime();
-            for (var l : p.scoring().repository().all().values()) for (var x : l) RecordCodecs.writeScore(out, x); out.flush();
+            for (var l : p.scoring().repository().all().values()) {
+                for (var x : l) RecordCodecs.writeScore(out, x);
+            }
+            out.flush();
             System.out.printf("PROBE|section scores: %.1f MB, %d ms%n", sink.n / 1e6, (System.nanoTime() - s0) / 1_000_000); sink.n = 0; s0 = System.nanoTime();
             seen.writeTo(out); out.flush();
             System.out.printf("PROBE|section seen filter: %.1f MB, %d ms%n", sink.n / 1e6, (System.nanoTime() - s0) / 1_000_000);
@@ -123,7 +128,7 @@ class SnapshotSizeProbe {
             addrs.sort(java.util.Comparator.comparing(Address::value));
             long c4 = System.nanoTime();
             System.out.printf("PROBE|sort %d addresses: TreeMap %d ms, list (network+value) %d ms, list (value) %d ms%n",
-                    addrs.size(), (c1 - c0) / 1_000_000, (c2 - c1) / 1_000_000, (c4 - c3) / 1_000_000);
+                    tm.size(), (c1 - c0) / 1_000_000, (c2 - c1) / 1_000_000, (c4 - c3) / 1_000_000);
         }
         // full write without disk (CPU only), and the sorts done by write()
         for (int k = 0; k < 2; k++) {
